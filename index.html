@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flicker & Frame — Independent Cinema, Galway</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── RESET & BASE ─── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --black:   #0a0a0f;
+      --black2:  #0d0d12;
+      --black3:  #080808;
+      --gold:    #c8a96e;
+      --gold2:   #e8c87e;
+      --white:   #f5f0e8;
+      --grey:    #888;
+      --grey2:   #555;
+      --purple:  #9b59b6;
+      --amber:   #f39c12;
+      --red:     #e74c3c;
+      --green:   #27ae60;
+      --blue:    #3498db;
+      --serif:   'Playfair Display', Georgia, serif;
+      --sans:    'Inter', system-ui, sans-serif;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--serif);
+      overflow-x: hidden;
+    }
+
+    /* ─── SCROLLBAR ─── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 24px 64px;
+      transition: background 0.4s, padding 0.4s, backdrop-filter 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(10,10,15,0.95);
+      backdrop-filter: blur(12px);
+      padding: 16px 64px;
+      border-bottom: 1px solid rgba(200,169,110,0.15);
+    }
+    .nav-logo {
+      font-family: var(--sans);
+      font-size: 11px;
+      letter-spacing: 5px;
+      color: var(--gold);
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex; gap: 36px; list-style: none;
+    }
+    .nav-links a {
+      font-family: var(--sans);
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: rgba(245,240,232,0.6);
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-cta {
+      font-family: var(--sans);
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: var(--black);
+      background: var(--gold);
+      text-decoration: none;
+      padding: 10px 22px;
+      text-transform: uppercase;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .nav-cta:hover { background: var(--gold2); }
+
+    /* ─── HERO ─── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background-image: url('img/flicker-frame-hero.png');
+      background-size: cover;
+      background-position: center top;
+      transform: scale(1.04);
+      transition: transform 8s ease-out;
+    }
+    .hero-bg.loaded { transform: scale(1); }
+    /* film grain overlay */
+    .hero-grain {
+      position: absolute; inset: 0; pointer-events: none; z-index: 1;
+      opacity: 0.08;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 128px;
+      animation: grain 0.5s steps(1) infinite;
+    }
+    @keyframes grain {
+      0%,100% { background-position: 0 0; }
+      10% { background-position: -5% -10%; }
+      20% { background-position: -15% 5%; }
+      30% { background-position: 7% -25%; }
+      40% { background-position: -5% 25%; }
+      50% { background-position: -15% 10%; }
+      60% { background-position: 15% 0%; }
+      70% { background-position: 0% 15%; }
+      80% { background-position: 3% 35%; }
+      90% { background-position: -10% 10%; }
+    }
+    .hero-overlay {
+      position: absolute; inset: 0; z-index: 2;
+      background: linear-gradient(
+        to bottom,
+        rgba(10,10,15,0.3) 0%,
+        rgba(10,10,15,0.2) 30%,
+        rgba(10,10,15,0.55) 60%,
+        rgba(10,10,15,0.95) 85%,
+        #0a0a0f 100%
+      );
+    }
+    .hero-content {
+      position: relative; z-index: 3;
+      padding: 0 64px 60px;
+      max-width: 1200px;
+    }
+    .hero-tag {
+      font-family: var(--sans);
+      font-size: 10px;
+      letter-spacing: 6px;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .hero-tag::before {
+      content: '';
+      display: inline-block;
+      width: 32px; height: 1px;
+      background: var(--gold);
+    }
+    .hero-title {
+      font-size: clamp(44px, 6vw, 80px);
+      font-weight: 300;
+      line-height: 1.08;
+      color: var(--white);
+      margin-bottom: 20px;
+      letter-spacing: -0.5px;
+    }
+    .hero-title em { font-style: italic; color: var(--gold); }
+    .hero-sub {
+      font-family: var(--sans);
+      font-size: 15px;
+      color: rgba(245,240,232,0.6);
+      letter-spacing: 0.5px;
+      max-width: 480px;
+      line-height: 1.7;
+      margin-bottom: 48px;
+    }
+
+    /* showtime panel */
+    .showtime-panel {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      background: rgba(10,10,15,0.88);
+      border: 1px solid rgba(200,169,110,0.25);
+      backdrop-filter: blur(16px);
+      max-width: 860px;
+      overflow: hidden;
+    }
+    .showtime-item {
+      flex: 1;
+      padding: 24px 28px;
+      border-right: 1px solid rgba(200,169,110,0.12);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .showtime-item:hover { background: rgba(200,169,110,0.04); }
+    .showtime-time {
+      font-size: 30px;
+      font-weight: 300;
+      color: var(--gold);
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .showtime-film {
+      font-size: 16px;
+      color: var(--white);
+      margin-bottom: 4px;
+    }
+    .showtime-meta {
+      font-family: var(--sans);
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--grey2);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .showtime-seats {
+      font-family: var(--sans);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .showtime-seats .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      display: inline-block; flex-shrink: 0;
+    }
+    .seats-critical { color: var(--red); }
+    .seats-critical .dot { background: var(--red); animation: pulse 1.2s ease-in-out infinite; }
+    .seats-warn { color: var(--amber); }
+    .seats-warn .dot { background: var(--amber); }
+    @keyframes pulse {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .countdown-block {
+      padding: 24px 28px;
+      text-align: center;
+      border-right: 1px solid rgba(200,169,110,0.12);
+      min-width: 140px;
+    }
+    .countdown-digits {
+      font-size: 32px;
+      font-weight: 300;
+      color: var(--white);
+      letter-spacing: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .countdown-label {
+      font-family: var(--sans);
+      font-size: 9px;
+      letter-spacing: 3px;
+      color: var(--grey2);
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+    .showtime-book {
+      padding: 24px 32px;
+      display: flex; align-items: center;
+    }
+    .btn-primary {
+      display: inline-block;
+      font-family: var(--sans);
+      font-size: 11px;
+      letter-spacing: 3px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--black);
+      background: var(--gold);
+      border: none;
+      padding: 14px 28px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { background: var(--gold2); transform: translateY(-1px); }
+    .btn-outline {
+      display: inline-block;
+      font-family: var(--sans);
+      font-size: 11px;
+      letter-spacing: 3px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: transparent;
+      border: 1px solid var(--gold);
+      padding: 14px 28px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-outline:hover { background: var(--gold); color: var(--black); }
+
+    /* scroll indicator */
+    .scroll-hint {
+      position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
+      z-index: 3;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      font-family: var(--sans); font-size: 9px; letter-spacing: 4px;
+      color: var(--grey2); text-transform: uppercase;
+      animation: bob 2s ease-in-out infinite;
+    }
+    .scroll-hint::after {
+      content: '';
+      display: block;
+      width: 1px; height: 40px;
+      background: linear-gradient(to bottom, var(--grey2), transparent);
+    }
+    @keyframes bob { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(6px)} }
+
+    /* ─── SECTION SHARED ─── */
+    section {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center;
+      position: relative;
+    }
+    .section-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 100px 64px;
+      width: 100%;
+    }
+    .section-eyebrow {
+      font-family: var(--sans);
+      font-size: 10px;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .section-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 24px; height: 1px;
+    }
+    .section-h {
+      font-size: clamp(36px, 4.5vw, 60px);
+      font-weight: 300;
+      line-height: 1.15;
+      color: var(--white);
+      margin-bottom: 24px;
+    }
+    .section-h em { font-style: italic; }
+    .section-p {
+      font-family: var(--sans);
+      font-size: 15px;
+      color: var(--grey);
+      line-height: 1.9;
+      max-width: 520px;
+    }
+
+    /* fade-in on scroll */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── MYSTERY ─── */
+    #mystery {
+      background: var(--black);
+      overflow: hidden;
+    }
+    .mystery-glow {
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(155,89,182,0.12) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      pointer-events: none;
+    }
+    #mystery .section-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 80px;
+    }
+    .mystery-left { position: relative; z-index: 2; }
+    .mystery-right {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 16px;
+    }
+    .mystery-ticket {
+      border: 1px solid rgba(155,89,182,0.3);
+      padding: 40px;
+      position: relative;
+      background: rgba(155,89,182,0.04);
+    }
+    .mystery-ticket::before {
+      content: '?';
+      position: absolute;
+      top: -1px; right: -1px;
+      background: var(--purple);
+      color: #fff;
+      width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      font-family: var(--serif);
+      font-style: italic;
+    }
+    .mystery-date {
+      font-family: var(--sans);
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: var(--purple);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .mystery-film-unknown {
+      font-size: 28px;
+      color: var(--grey2);
+      margin-bottom: 8px;
+      font-style: italic;
+    }
+    .mystery-film-unknown span {
+      display: inline-block;
+      width: 140px; height: 3px;
+      background: var(--grey2);
+      border-radius: 1px;
+      vertical-align: middle;
+    }
+    .mystery-details {
+      font-family: var(--sans);
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--grey2);
+      text-transform: uppercase;
+    }
+    .mystery-seats {
+      font-family: var(--sans);
+      font-size: 13px;
+      color: var(--purple);
+      margin-top: 20px;
+      letter-spacing: 1px;
+    }
+    .mystery-rule {
+      font-family: var(--sans);
+      font-size: 12px;
+      color: var(--grey2);
+      font-style: italic;
+      margin-top: 8px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(155,89,182,0.2);
+    }
+    .btn-purple {
+      font-family: var(--sans);
+      font-size: 11px;
+      letter-spacing: 3px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--white);
+      background: var(--purple);
+      border: none;
+      padding: 16px 32px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-purple:hover { opacity: 0.85; transform: translateY(-1px); }
+    .mystery-rules-list {
+      list-style: none;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .mystery-rules-list li {
+      font-family: var(--sans);
+      font-size: 13px;
+      color: var(--grey);
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .mystery-rules-list li::before {
+      content: '';
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--purple);
+      margin-top: 6px; flex-shrink: 0;
+    }
+
+    /* ─── MOOD PICKER ─── */
+    #mood { background: var(--black2); }
+    .mood-intro {
+      text-align: center;
+      margin-bottom: 56px;
+    }
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+    .mood-card {
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 32px 24px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .mood-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(243,156,18,0.06) 0%, transparent 100%);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .mood-card:hover, .mood-card.active {
+      border-color: var(--amber);
+      transform: translateY(-2px);
+    }
+    .mood-card:hover::after, .mood-card.active::after { opacity: 1; }
+    .mood-card.active { background: rgba(243,156,18,0.04); }
+    .mood-icon { font-size: 36px; margin-bottom: 16px; display: block; }
+    .mood-name {
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--white);
+      margin-bottom: 8px;
+    }
+    .mood-desc {
+      font-family: var(--sans);
+      font-size: 12px;
+      color: var(--grey2);
+      line-height: 1.6;
+    }
+    .mood-result {
+      border: 1px solid rgba(243,156,18,0.25);
+      padding: 28px 32px;
+      display: none;
+      align-items: center;
+      gap: 32px;
+      background: rgba(243,156,18,0.03);
+      animation: slideIn 0.3s ease;
+    }
+    .mood-result.show { display: flex; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .mood-result-label {
+      font-family: var(--sans);
+      font-size: 9px;
+      letter-spacing: 4px;
+      color: var(--amber);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .mood-result-film {
+      font-size: 22px;
+      color: var(--white);
+      margin-bottom: 4px;
+    }
+    .mood-result-meta {
+      font-family: var(--sans);
+      font-size: 11px;
+      color: var(--grey2);
+      letter-spacing: 1px;
+    }
+    .mood-result-seats {
+      font-family: var(--sans);
+      font-size: 11px;
+      color: var(--red);
+      letter-spacing: 2px;
+      margin-top: 8px;
+    }
+    .mood-result-actions { margin-left: auto; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+
+    /* ─── SPLIT: PASSPORT + COMMUNITY ─── */
+    #collection {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .passport-col {
+      background: var(--black);
+      padding: 100px 60px;
+      border-right: 1px solid rgba(255,255,255,0.04);
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .community-col {
+      background: var(--black2);
+      padding: 100px 60px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin: 32px 0;
+    }
+    .stamp {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      transition: transform 0.2s;
+    }
+    .stamp:hover { transform: scale(1.1); }
+    .stamp.earned {
+      background: rgba(200,169,110,0.12);
+      border: 2px solid var(--gold);
+    }
+    .stamp.locked {
+      background: rgba(255,255,255,0.03);
+      border: 2px dashed rgba(255,255,255,0.1);
+      opacity: 0.35;
+      filter: grayscale(1);
+    }
+    .progress-track {
+      background: rgba(255,255,255,0.06);
+      height: 3px;
+      border-radius: 2px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(to right, var(--gold), var(--gold2));
+      border-radius: 2px;
+      width: 0%;
+      transition: width 1.2s ease;
+    }
+    .progress-text {
+      font-family: var(--sans);
+      font-size: 12px;
+      color: var(--grey2);
+      display: flex; justify-content: space-between;
+    }
+    .progress-text span { color: var(--gold); }
+    .tier-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid rgba(200,169,110,0.3);
+      padding: 8px 16px;
+      font-family: var(--sans);
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-top: 24px;
+    }
+
+    /* community feed */
+    .community-count {
+      font-size: 52px;
+      font-weight: 300;
+      color: var(--white);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .community-count-label {
+      font-family: var(--sans);
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: var(--grey2);
+      text-transform: uppercase;
+      margin-bottom: 40px;
+    }
+    .feed-list { display: flex; flex-direction: column; gap: 0; }
+    .feed-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .feed-avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+    }
+    .feed-text {
+      font-family: var(--sans);
+      font-size: 13px;
+      color: rgba(245,240,232,0.7);
+      flex: 1;
+      line-height: 1.5;
+    }
+    .feed-text strong { color: var(--white); font-weight: 500; }
+    .feed-text .highlight { color: var(--gold); }
+    .feed-time {
+      font-family: var(--sans);
+      font-size: 11px;
+      color: var(--grey2);
+      flex-shrink: 0;
+    }
+    .streak-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--sans); font-size: 11px;
+      color: var(--green); letter-spacing: 1px;
+      margin-top: 24px;
+      border: 1px solid rgba(39,174,96,0.25);
+      padding: 8px 14px;
+    }
+
+    /* ─── RITUAL ─── */
+    #ritual {
+      background: var(--black3);
+    }
+    #ritual .section-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 100px;
+    }
+    .ritual-quote {
+      font-size: clamp(28px, 3.5vw, 48px);
+      font-weight: 300;
+      line-height: 1.4;
+      color: var(--white);
+      border-left: 2px solid var(--gold);
+      padding-left: 32px;
+    }
+    .ritual-quote em { font-style: italic; color: var(--gold); }
+    .ritual-body {
+      font-family: var(--sans);
+      font-size: 16px;
+      color: var(--grey);
+      line-height: 1.95;
+      margin-bottom: 48px;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+    }
+    .stat { }
+    .stat-val {
+      font-size: 48px;
+      font-weight: 300;
+      color: var(--gold);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .stat-label {
+      font-family: var(--sans);
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--grey2);
+      text-transform: uppercase;
+    }
+
+    /* ─── JOIN ─── */
+    #join {
+      background: linear-gradient(to bottom, var(--black3), var(--black));
+      min-height: 80vh;
+    }
+    #join .section-inner {
+      text-align: center;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .join-scarcity {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--sans);
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--red);
+      margin-bottom: 48px;
+    }
+    .join-scarcity .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: pulse 1.2s ease-in-out infinite; }
+    .join-form {
+      display: flex;
+      max-width: 500px; width: 100%;
+      margin-bottom: 48px;
+      border: 1px solid rgba(200,169,110,0.2);
+    }
+    .join-input {
+      flex: 1;
+      background: rgba(255,255,255,0.04);
+      border: none;
+      padding: 16px 20px;
+      color: var(--white);
+      font-family: var(--sans);
+      font-size: 14px;
+      outline: none;
+    }
+    .join-input::placeholder { color: var(--grey2); }
+    .join-input:focus { background: rgba(255,255,255,0.06); }
+    .join-perks {
+      display: flex; gap: 48px;
+      flex-wrap: wrap; justify-content: center;
+    }
+    .perk {
+      text-align: center;
+      max-width: 160px;
+    }
+    .perk-icon {
+      font-size: 24px;
+      display: block;
+      margin-bottom: 8px;
+    }
+    .perk-text {
+      font-family: var(--sans);
+      font-size: 12px;
+      color: var(--grey2);
+      line-height: 1.5;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: #050508;
+      border-top: 1px solid rgba(255,255,255,0.04);
+      padding: 40px 64px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+    .footer-logo {
+      font-family: var(--sans);
+      font-size: 10px;
+      letter-spacing: 5px;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .footer-links {
+      display: flex; gap: 32px; list-style: none; flex-wrap: wrap;
+    }
+    .footer-links a {
+      font-family: var(--sans);
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--grey2);
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--gold); }
+    .footer-copy {
+      font-family: var(--sans);
+      font-size: 11px;
+      color: rgba(255,255,255,0.15);
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      nav { padding: 20px 24px; }
+      nav.scrolled { padding: 14px 24px; }
+      .nav-links { display: none; }
+      .hero-content { padding: 0 24px 48px; }
+      .showtime-panel { flex-direction: column; gap: 0; }
+      .showtime-item, .countdown-block, .showtime-book { border-right: none; border-bottom: 1px solid rgba(200,169,110,0.12); width: 100%; }
+      .showtime-book { justify-content: center; }
+      #mystery .section-inner { grid-template-columns: 1fr; gap: 40px; }
+      .mood-grid { grid-template-columns: repeat(2, 1fr); }
+      #collection { grid-template-columns: 1fr; }
+      .passport-col, .community-col { padding: 60px 24px; }
+      #ritual .section-inner { grid-template-columns: 1fr; gap: 48px; }
+      .section-inner { padding: 80px 24px; }
+      .stats-row { grid-template-columns: 1fr; gap: 24px; }
+      .join-perks { gap: 24px; }
+      footer { flex-direction: column; text-align: center; padding: 32px 24px; }
+    }
+    @media (max-width: 600px) {
+      .mood-grid { grid-template-columns: 1fr; }
+      .stamp-grid { grid-template-columns: repeat(5, 1fr); }
+      .mood-result { flex-direction: column; align-items: flex-start; gap: 20px; }
+      .mood-result-actions { margin-left: 0; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════ NAV ═══════════════════════════════ -->
+  <nav id="nav">
+    <a class="nav-logo" href="#">Flicker &amp; Frame</a>
+    <ul class="nav-links">
+      <li><a href="#mystery">Mystery</a></li>
+      <li><a href="#mood">Tonight</a></li>
+      <li><a href="#collection">Passport</a></li>
+      <li><a href="#ritual">About</a></li>
+    </ul>
+    <a class="nav-cta" href="#join">Join the Circle</a>
+  </nav>
+
+  <!-- ═══════════════════════════════ HERO ═══════════════════════════════ -->
+  <!-- CD1: Epic Meaning & Calling — "The last real cinema in Galway"       -->
+  <!-- CD6: Scarcity & Impatience — seats remaining, live countdown         -->
+  <!-- CD8: Loss & Avoidance — fear of missing tonight's screening          -->
+  <div id="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-grain"></div>
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content">
+      <div class="hero-tag fade-up">Galway's Independent Cinema &nbsp;·&nbsp; Est. 1934</div>
+      <h1 class="hero-title fade-up" style="transition-delay:0.1s">
+        The last real<br><em>cinema</em> in Galway.
+      </h1>
+      <p class="hero-sub fade-up" style="transition-delay:0.2s">
+        Cult classics. Foreign masterpieces. Local voices.<br>Every single night.
+      </p>
+      <div class="showtime-panel fade-up" style="transition-delay:0.3s">
+        <div class="showtime-item">
+          <div class="showtime-time">19:30</div>
+          <div class="showtime-film">Mulholland Drive</div>
+          <div class="showtime-meta">David Lynch &nbsp;·&nbsp; 2001 &nbsp;·&nbsp; English</div>
+          <div class="showtime-seats seats-critical">
+            <span class="dot"></span> 4 seats remaining
+          </div>
+        </div>
+        <div class="showtime-item">
+          <div class="showtime-time">21:45</div>
+          <div class="showtime-film">Portrait of a Lady on Fire</div>
+          <div class="showtime-meta">Céline Sciamma &nbsp;·&nbsp; 2019 &nbsp;·&nbsp; French</div>
+          <div class="showtime-seats seats-warn">
+            <span class="dot"></span> 11 seats remaining
+          </div>
+        </div>
+        <div class="countdown-block">
+          <div class="countdown-digits" id="countdown">–:––:––</div>
+          <div class="countdown-label">Until 19:30 begins</div>
+        </div>
+        <div class="showtime-book">
+          <a class="btn-primary" href="#join">Book Now</a>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-hint">Scroll</div>
+  </div>
+
+  <!-- ═══════════════════════════════ MYSTERY ═══════════════════════════════ -->
+  <!-- CD7: Unpredictability & Curiosity — the unknown is the product          -->
+  <section id="mystery">
+    <div class="mystery-glow"></div>
+    <div class="section-inner">
+
+      <div class="mystery-left">
+        <div class="section-eyebrow fade-up" style="color:var(--purple)">
+          <span></span>Every Thursday Night
+        </div>
+        <h2 class="section-h fade-up" style="transition-delay:0.1s">
+          Buy a ticket.<br><em>Don't ask</em><br>what's playing.
+        </h2>
+        <p class="section-p fade-up" style="transition-delay:0.2s;margin-bottom:32px">
+          One film. No title. No trailer. No clues. You walk in not knowing whether you'll laugh, weep, or have your world quietly rearranged. The only rule: trust us completely.
+        </p>
+        <ul class="mystery-rules-list fade-up" style="transition-delay:0.3s">
+          <li>No phones during the screening — experience it raw.</li>
+          <li>Stay for the conversation afterwards in the bar.</li>
+          <li>Genres rotate weekly — anything from 1960 to last year.</li>
+          <li>Once sold out, it's gone. No repeats.</li>
+        </ul>
+      </div>
+
+      <div class="mystery-right fade-up" style="transition-delay:0.2s">
+        <div class="mystery-ticket">
+          <div class="mystery-date">Thursday, 3 April &nbsp;·&nbsp; 20:00</div>
+          <div class="mystery-film-unknown">Tonight's film: <span></span></div>
+          <div class="mystery-details">Flicker &amp; Frame &nbsp;·&nbsp; Galway</div>
+          <div class="mystery-seats">47 seats &nbsp;·&nbsp; <strong id="mysteryLeft">31</strong> remaining</div>
+          <div class="mystery-rule">"The best films are the ones you didn't know you needed."</div>
+        </div>
+        <a class="btn-purple" href="#join">I'm In — Book the Mystery</a>
+        <p style="font-family:var(--sans);font-size:12px;color:var(--grey2)">€9 per seat &nbsp;·&nbsp; Doors open 19:45</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ MOOD PICKER ═══════════════════════════════ -->
+  <!-- CD3: Empowerment of Creativity & Feedback — interactive mood → film rec      -->
+  <section id="mood">
+    <div class="section-inner">
+      <div class="mood-intro">
+        <div class="section-eyebrow fade-up" style="color:var(--amber);justify-content:center">
+          <span></span>Find Your Film Tonight<span></span>
+        </div>
+        <h2 class="section-h fade-up" style="transition-delay:0.1s;text-align:center">
+          What kind of night<br>do you want?
+        </h2>
+        <p class="section-p fade-up" style="transition-delay:0.2s;text-align:center;margin:0 auto">
+          Pick a mood — we'll match you to what's screening tonight.
+        </p>
+      </div>
+
+      <div class="mood-grid fade-up" style="transition-delay:0.2s">
+        <div class="mood-card" data-film="Mulholland Drive" data-time="19:30" data-seats="4" data-meta="Lynch · 2001 · English" onclick="pickMood(this)">
+          <span class="mood-icon">🌑</span>
+          <div class="mood-name">Dark &amp; Unsettling</div>
+          <div class="mood-desc">Lynch, Haneke, Östlund — slow dread and beautiful wrongness</div>
+        </div>
+        <div class="mood-card" data-film="Portrait of a Lady on Fire" data-time="21:45" data-seats="11" data-meta="Sciamma · 2019 · French" onclick="pickMood(this)">
+          <span class="mood-icon">🔥</span>
+          <div class="mood-name">Passionate &amp; Raw</div>
+          <div class="mood-desc">Almodóvar, Dolan, Sciamma — desire, colour, aching beauty</div>
+        </div>
+        <div class="mood-card" data-film="Jeanne Dielman" data-time="19:30" data-seats="8" data-meta="Akerman · 1975 · French" onclick="pickMood(this)">
+          <span class="mood-icon">🌊</span>
+          <div class="mood-name">Slow &amp; Meditative</div>
+          <div class="mood-desc">Tarkovsky, Akerman, Tarr — breath, duration, silence</div>
+        </div>
+        <div class="mood-card" data-film="The Lobster" data-time="21:00" data-seats="19" data-meta="Lanthimos · 2015 · English" onclick="pickMood(this)">
+          <span class="mood-icon">😂</span>
+          <div class="mood-name">Weird &amp; Funny</div>
+          <div class="mood-desc">Gondry, Kaufman, Lanthimos — absurdist, strange, freeing</div>
+        </div>
+        <div class="mood-card" data-film="Seven Samurai" data-time="19:00" data-seats="22" data-meta="Kurosawa · 1954 · Japanese" onclick="pickMood(this)">
+          <span class="mood-icon">🎭</span>
+          <div class="mood-name">Epic &amp; Sweeping</div>
+          <div class="mood-desc">Kurosawa, Leone, Ford — grandeur, heroism, wide skies</div>
+        </div>
+        <div class="mood-card" data-film="Portrait of a Lady on Fire" data-time="21:45" data-seats="11" data-meta="Sciamma · 2019 · French" onclick="pickMood(this)">
+          <span class="mood-icon">🌍</span>
+          <div class="mood-name">Take Me Somewhere</div>
+          <div class="mood-desc">World cinema — subtitles, new worlds, different eyes</div>
+        </div>
+      </div>
+
+      <div class="mood-result" id="moodResult">
+        <div>
+          <div class="mood-result-label">Your Match Tonight</div>
+          <div class="mood-result-film" id="moodFilm">—</div>
+          <div class="mood-result-meta" id="moodMeta">—</div>
+          <div class="mood-result-seats" id="moodSeats">— seats remaining</div>
+        </div>
+        <div class="mood-result-actions">
+          <div style="font-family:var(--sans);font-size:22px;font-weight:300;color:var(--white)" id="moodTime">—</div>
+          <a class="btn-primary" href="#join">Book This Film</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ COLLECTION ═══════════════════════════════ -->
+  <!-- CD4: Ownership & Possession — Film Passport stamps that accumulate          -->
+  <!-- CD2: Development & Accomplishment — progress bar, Cinephile tier milestones -->
+  <!-- CD5: Social Influence & Relatedness — community feed of named locals        -->
+  <div id="collection">
+    <div class="passport-col">
+      <div class="section-eyebrow fade-up" style="color:var(--blue)">
+        <span style="background:var(--blue)"></span>Your Film Passport
+      </div>
+      <h2 class="section-h fade-up" style="transition-delay:0.1s">
+        Your collection<br>of <em>nights</em>.
+      </h2>
+      <p class="section-p fade-up" style="transition-delay:0.2s;margin-bottom:0">
+        Every film you see at Flicker &amp; Frame stamps your passport. Collect genres, directors, countries. Reach milestones. Unlock tiers. The more you come, the more it becomes yours.
+      </p>
+      <div class="stamp-grid fade-up" style="transition-delay:0.3s" id="stampGrid">
+        <div class="stamp earned" title="French Cinema">🇫🇷</div>
+        <div class="stamp earned" title="Cult Classic">🌑</div>
+        <div class="stamp earned" title="Drama">🎭</div>
+        <div class="stamp locked" title="Japanese Cinema">🇯🇵</div>
+        <div class="stamp locked" title="Slow Cinema">🌊</div>
+        <div class="stamp locked" title="Comedy">😂</div>
+        <div class="stamp locked" title="Epic">🔥</div>
+        <div class="stamp locked" title="World Cinema">🌍</div>
+        <div class="stamp locked" title="Documentary">📽</div>
+        <div class="stamp locked" title="Short Film">⭐</div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-text">
+        <span>3 stamps collected</span>
+        <span><span>7 more</span> to unlock Cinephile status</span>
+      </div>
+      <div class="tier-badge fade-up" style="transition-delay:0.4s">
+        🎬 &nbsp; Current Tier: <strong>Film Curious</strong>
+      </div>
+    </div>
+
+    <div class="community-col">
+      <div class="section-eyebrow fade-up" style="color:var(--green)">
+        <span style="background:var(--green)"></span>What Galway is Watching
+      </div>
+      <div class="community-count fade-up" style="transition-delay:0.1s">847</div>
+      <div class="community-count-label fade-up" style="transition-delay:0.15s">Galway cinephiles active this month</div>
+      <div class="feed-list fade-up" style="transition-delay:0.2s">
+        <div class="feed-item">
+          <div class="feed-avatar">👩</div>
+          <div class="feed-text"><strong>Aoife</strong> just booked <span class="highlight">Mulholland Drive</span> for tonight</div>
+          <div class="feed-time">12m ago</div>
+        </div>
+        <div class="feed-item">
+          <div class="feed-avatar">🧔</div>
+          <div class="feed-text"><strong>Ciarán</strong> earned the <span class="highlight">French New Wave</span> stamp</div>
+          <div class="feed-time">1h ago</div>
+        </div>
+        <div class="feed-item">
+          <div class="feed-avatar">👩‍🦱</div>
+          <div class="feed-text"><strong>Síle</strong> reviewed <span class="highlight">Portrait of a Lady on Fire</span> ★★★★★</div>
+          <div class="feed-time">3h ago</div>
+        </div>
+        <div class="feed-item">
+          <div class="feed-avatar">🧑</div>
+          <div class="feed-text"><strong>Tomás</strong> hit a <span class="highlight">7-week Tuesday streak</span> — still going</div>
+          <div class="feed-time">Yesterday</div>
+        </div>
+        <div class="feed-item">
+          <div class="feed-avatar">👨</div>
+          <div class="feed-text"><strong>Rónán</strong> unlocked <span class="highlight">Cinephile</span> status after 10 stamps</div>
+          <div class="feed-time">2 days ago</div>
+        </div>
+      </div>
+      <div class="streak-badge fade-up" style="transition-delay:0.3s">
+        🔥 &nbsp; 47 members are on a weeknight streak this month
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ RITUAL ═══════════════════════════════ -->
+  <!-- CD1: Epic Meaning & Calling — positioning weeknight cinema as a practice -->
+  <section id="ritual">
+    <div class="section-inner">
+      <div class="ritual-quote fade-up">
+        Cinema isn't a <em>treat</em>.<br>It's a practice.
+      </div>
+      <div>
+        <div class="section-eyebrow fade-up" style="color:var(--green)">
+          <span style="background:var(--green)"></span>Why Tuesdays Matter
+        </div>
+        <p class="ritual-body fade-up" style="transition-delay:0.15s">
+          The best cities in the world have something Galway has too: a cinema that's open on a Tuesday and worth going to. Not because there's nothing else on. Because this is better than everything else on.
+          <br><br>
+          Flicker &amp; Frame exists for the nights that aren't special yet. The ones you'll look back on and realise were the best nights of the year. Come on a Tuesday. Make it a ritual. We'll be here.
+        </p>
+        <div class="stats-row fade-up" style="transition-delay:0.25s">
+          <div class="stat">
+            <div class="stat-val">847</div>
+            <div class="stat-label">Galway Cinephiles</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">312</div>
+            <div class="stat-label">Weeknight Screenings</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">62</div>
+            <div class="stat-label">Countries on Screen</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ JOIN ═══════════════════════════════ -->
+  <!-- CD6: Scarcity & Impatience — hard cap of 1,000 subscribers              -->
+  <!-- CD1: Epic Meaning & Calling — "Inner Circle" framing, not a newsletter  -->
+  <!-- CD8: Loss & Avoidance — "23 spots left", fear of being locked out       -->
+  <section id="join">
+    <div class="section-inner">
+      <div class="section-eyebrow fade-up" style="color:var(--gold);justify-content:center">
+        <span style="background:var(--gold)"></span>The Inner Circle<span style="background:var(--gold)"></span>
+      </div>
+      <h2 class="section-h fade-up" style="transition-delay:0.1s;text-align:center">
+        Get tonight's programme<br>before anyone else.
+      </h2>
+      <p class="section-p fade-up" style="transition-delay:0.15s;text-align:center;margin:0 auto 24px">
+        Daily 5pm dispatch. What's on, what's nearly sold out, what's worth dropping everything for. Written by our programmers, not an algorithm.
+      </p>
+      <div class="join-scarcity fade-up" style="transition-delay:0.2s">
+        <span class="dot"></span>
+        23 spots remaining this month — we cap the list at 1,000
+      </div>
+      <form class="join-form fade-up" style="transition-delay:0.25s" onsubmit="handleJoin(event)">
+        <input class="join-input" type="email" placeholder="your@email.com" required id="joinEmail" />
+        <button class="btn-primary" type="submit">Join</button>
+      </form>
+      <div class="join-perks fade-up" style="transition-delay:0.3s">
+        <div class="perk">
+          <span class="perk-icon">🔐</span>
+          <div class="perk-text">Early access to Mystery Screening seats</div>
+        </div>
+        <div class="perk">
+          <span class="perk-icon">🎟</span>
+          <div class="perk-text">Members-only Wednesday screenings</div>
+        </div>
+        <div class="perk">
+          <span class="perk-icon">🗞</span>
+          <div class="perk-text">Weekly film notes from our programmers</div>
+        </div>
+        <div class="perk">
+          <span class="perk-icon">📽</span>
+          <div class="perk-text">Priority booking for special events</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ FOOTER ═══════════════════════════════ -->
+  <footer>
+    <div class="footer-logo">Flicker &amp; Frame</div>
+    <ul class="footer-links">
+      <li><a href="#">Programme</a></li>
+      <li><a href="#mystery">Mystery Screening</a></li>
+      <li><a href="#collection">Film Passport</a></li>
+      <li><a href="#ritual">About</a></li>
+      <li><a href="#join">Contact</a></li>
+    </ul>
+    <div class="footer-copy">© 2025 Flicker &amp; Frame · Galway · Est. 1934</div>
+  </footer>
+
+  <script>
+    // ─── NAV SCROLL ───
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // ─── HERO IMAGE LOAD ───
+    const heroBg = document.getElementById('heroBg');
+    const img = new Image();
+    img.onload = () => heroBg.classList.add('loaded');
+    img.src = 'img/flicker-frame-hero.png';
+    heroBg.classList.add('loaded'); // show immediately
+
+    // ─── COUNTDOWN TIMER ───
+    function updateCountdown() {
+      const now = new Date();
+      const target = new Date();
+      target.setHours(19, 30, 0, 0);
+      if (now >= target) target.setDate(target.getDate() + 1);
+      const diff = target - now;
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById('countdown').textContent =
+        `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // ─── FADE-UP ON SCROLL ───
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // ─── PROGRESS BAR ANIMATE ───
+    const fillObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          setTimeout(() => {
+            document.getElementById('progressFill').style.width = '30%';
+          }, 300);
+        }
+      });
+    }, { threshold: 0.3 });
+    const grid = document.getElementById('stampGrid');
+    if (grid) fillObserver.observe(grid);
+
+    // ─── MOOD PICKER ───
+    function pickMood(card) {
+      document.querySelectorAll('.mood-card').forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+      const film = card.dataset.film;
+      const time = card.dataset.time;
+      const seats = card.dataset.seats;
+      const meta = card.dataset.meta;
+      document.getElementById('moodFilm').textContent = film;
+      document.getElementById('moodMeta').textContent = meta;
+      document.getElementById('moodTime').textContent = time;
+      const seatsEl = document.getElementById('moodSeats');
+      seatsEl.textContent = seats + ' seats remaining tonight';
+      seatsEl.style.color = parseInt(seats) <= 5 ? 'var(--red)' : 'var(--amber)';
+      const result = document.getElementById('moodResult');
+      result.classList.add('show');
+      result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // ─── JOIN FORM ───
+    function handleJoin(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      btn.textContent = 'Welcome to the Circle';
+      btn.style.background = 'var(--green)';
+      e.target.querySelector('input').value = '';
+      setTimeout(() => {
+        btn.textContent = 'Join';
+        btn.style.background = '';
+      }, 3000);
+    }
+
+    // ─── MYSTERY SEATS LIVE ───
+    let mysterySeats = 31;
+    setInterval(() => {
+      if (Math.random() < 0.3 && mysterySeats > 1) {
+        mysterySeats--;
+        const el = document.getElementById('mysteryLeft');
+        if (el) el.textContent = mysterySeats;
+      }
+    }, 8000);
+  </script>
+
+</body>
+</html>
