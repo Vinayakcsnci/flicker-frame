@@ -836,6 +836,196 @@
       color: rgba(255,255,255,0.15);
     }
 
+    /* ─── NOW SHOWING ─── */
+    #now-showing {
+      background: var(--black2);
+      padding: 80px 0 80px;
+      min-height: auto;
+    }
+    #now-showing .section-header {
+      padding: 0 64px 40px;
+      display: flex; align-items: flex-end; justify-content: space-between;
+    }
+    .now-showing-scroll {
+      display: flex;
+      gap: 20px;
+      padding: 4px 64px 24px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .now-showing-scroll::-webkit-scrollbar { display: none; }
+
+    /* movie card */
+    .movie-card {
+      flex: 0 0 170px;
+      scroll-snap-align: start;
+      cursor: pointer;
+      position: relative;
+    }
+    .movie-poster {
+      width: 170px;
+      height: 240px;
+      border-radius: 6px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .movie-card:hover .movie-poster {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+    }
+    .poster-bg {
+      position: absolute; inset: 0;
+    }
+    /* film-strip perforations at top and bottom */
+    .poster-bg::before, .poster-bg::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0;
+      height: 12px;
+      background-image: repeating-linear-gradient(90deg,
+        transparent 0px, transparent 6px,
+        rgba(0,0,0,0.7) 6px, rgba(0,0,0,0.7) 16px,
+        transparent 16px, transparent 22px
+      );
+      z-index: 2;
+    }
+    .poster-bg::before { top: 0; }
+    .poster-bg::after  { bottom: 0; }
+    .poster-art {
+      position: absolute; inset: 0;
+    }
+    .poster-title-overlay {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 40px 12px 20px;
+      background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, transparent 100%);
+      font-family: var(--serif);
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.25;
+      z-index: 3;
+      letter-spacing: 0.3px;
+    }
+    .cert-badge {
+      position: absolute;
+      top: 14px; left: 10px;
+      z-index: 4;
+      font-family: var(--sans);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      border: 1.5px solid currentColor;
+    }
+    .cert-ua  { color: #f39c12; border-color: #f39c12; background: rgba(243,156,18,0.15); }
+    .cert-a   { color: #e74c3c; border-color: #e74c3c; background: rgba(231,76,60,0.15); }
+    .cert-u   { color: #27ae60; border-color: #27ae60; background: rgba(39,174,96,0.15); }
+    .lang-badge {
+      position: absolute;
+      top: 14px; right: 10px;
+      z-index: 4;
+      font-family: var(--sans);
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: rgba(10,10,15,0.75);
+      color: rgba(245,240,232,0.7);
+      backdrop-filter: blur(4px);
+    }
+
+    /* hover overlay */
+    .poster-hover {
+      position: absolute; inset: 0;
+      background: rgba(10,10,15,0.82);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 10px;
+      opacity: 0;
+      transition: opacity 0.2s;
+      z-index: 5;
+      border-radius: 6px;
+    }
+    .movie-card:hover .poster-hover { opacity: 1; }
+    .btn-book-tile {
+      font-family: var(--sans);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: var(--gold);
+      color: var(--black);
+      border: none;
+      padding: 10px 20px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-wishlist {
+      font-family: var(--sans);
+      font-size: 11px;
+      color: rgba(245,240,232,0.7);
+      background: transparent;
+      border: 1px solid rgba(245,240,232,0.25);
+      padding: 8px 20px;
+      cursor: pointer;
+      letter-spacing: 1px;
+    }
+
+    /* below-poster info */
+    .movie-info { padding: 12px 2px 0; }
+    .movie-info-title {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--white);
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 170px;
+    }
+    .movie-tags {
+      display: flex; flex-wrap: wrap; gap: 4px;
+    }
+    .movie-tag {
+      font-family: var(--sans);
+      font-size: 9px;
+      letter-spacing: 0.5px;
+      color: var(--grey);
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 2px 7px;
+      border-radius: 2px;
+    }
+    .movie-duration {
+      font-family: var(--sans);
+      font-size: 10px;
+      color: var(--grey2);
+      margin-top: 5px;
+    }
+
+    /* scroll arrow buttons */
+    .scroll-arrows {
+      display: flex; gap: 8px;
+    }
+    .scroll-arrow {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(200,169,110,0.3);
+      background: transparent;
+      color: var(--gold);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+    }
+    .scroll-arrow:hover { background: rgba(200,169,110,0.1); }
+
     /* ─── RESPONSIVE ─── */
     @media (max-width: 900px) {
       nav { padding: 20px 24px; }
@@ -869,6 +1059,7 @@
   <nav id="nav">
     <a class="nav-logo" href="#">Flicker &amp; Frame</a>
     <ul class="nav-links">
+      <li><a href="#now-showing">Now Showing</a></li>
       <li><a href="#mystery">Mystery</a></li>
       <li><a href="#mood">Tonight</a></li>
       <li><a href="#collection">Passport</a></li>
@@ -922,6 +1113,335 @@
     </div>
     <div class="scroll-hint">Scroll</div>
   </div>
+
+  <!-- ═══════════════════════════════ NOW SHOWING ═══════════════════════════════ -->
+  <!-- English films currently on screen — BookMyShow-style tile row             -->
+  <section id="now-showing">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow fade-up" style="color:var(--gold);margin-bottom:10px;">
+          <span style="background:var(--gold)"></span>Now Showing
+        </div>
+        <h2 class="section-h fade-up" style="transition-delay:0.1s;font-size:clamp(28px,3vw,42px);margin-bottom:0">
+          English Films on Screen
+        </h2>
+      </div>
+      <div class="scroll-arrows fade-up" style="transition-delay:0.15s">
+        <button class="scroll-arrow" id="scrollPrev" aria-label="Scroll left">&#8592;</button>
+        <button class="scroll-arrow" id="scrollNext" aria-label="Scroll right">&#8594;</button>
+      </div>
+    </div>
+
+    <div class="now-showing-scroll" id="movieScroll">
+
+      <!-- 1. Nosferatu -->
+      <div class="movie-card fade-up">
+        <div class="movie-poster">
+          <div class="poster-art" style="background:linear-gradient(160deg,#0d0d2b 0%,#1a0a2e 35%,#0a0520 65%,#050310 100%);">
+            <svg width="170" height="240" viewBox="0 0 170 240" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;opacity:0.35">
+              <circle cx="85" cy="85" r="60" fill="none" stroke="#4a2070" stroke-width="0.5"/>
+              <path d="M60 110 Q85 60 110 110 Q85 140 60 110Z" fill="#2a0050" opacity="0.6"/>
+              <line x1="85" y1="30" x2="85" y2="170" stroke="#2a0050" stroke-width="0.5" opacity="0.4"/>
+              <circle cx="85" cy="85" r="25" fill="#1a0030" opacity="0.8"/>
+              <path d="M75 78 L95 78 L85 65Z" fill="#4a0080" opacity="0.5"/>
+            </svg>
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px">
+              <div style="font-size:42px;opacity:0.15;filter:blur(1px)">🦇</div>
+            </div>
+          </div>
+          <div class="poster-bg"></div>
+          <span class="cert-badge cert-ua">U/A</span>
+          <span class="lang-badge">English</span>
+          <div class="poster-title-overlay">Nosferatu</div>
+          <div class="poster-hover">
+            <button class="btn-book-tile">Book Tickets</button>
+            <button class="btn-wishlist">+ Watchlist</button>
+          </div>
+        </div>
+        <div class="movie-info">
+          <div class="movie-info-title">Nosferatu</div>
+          <div class="movie-tags">
+            <span class="movie-tag">Horror</span>
+            <span class="movie-tag">Gothic</span>
+          </div>
+          <div class="movie-duration">2h 12m &nbsp;·&nbsp; 2024</div>
+        </div>
+      </div>
+
+      <!-- 2. The Brutalist -->
+      <div class="movie-card fade-up" style="transition-delay:0.05s">
+        <div class="movie-poster">
+          <div class="poster-art" style="background:linear-gradient(170deg,#1a1005 0%,#3d2408 30%,#1a0d03 60%,#0a0805 100%);">
+            <svg width="170" height="240" viewBox="0 0 170 240" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;opacity:0.4">
+              <rect x="40" y="40" width="90" height="130" fill="none" stroke="#c8841e" stroke-width="0.8"/>
+              <rect x="55" y="55" width="60" height="100" fill="none" stroke="#c8841e" stroke-width="0.4" opacity="0.5"/>
+              <line x1="85" y1="40" x2="85" y2="170" stroke="#c8841e" stroke-width="0.5" opacity="0.3"/>
+              <rect x="70" y="130" width="30" height="40" fill="#1a0d03" stroke="#c8841e" stroke-width="0.5"/>
+            </svg>
+          </div>
+          <div class="poster-bg"></div>
+          <span class="cert-badge cert-ua">U/A</span>
+          <span class="lang-badge">English</span>
+          <div class="poster-title-overlay">The Brutalist</div>
+          <div class="poster-hover">
+            <button class="btn-book-tile">Book Tickets</button>
+            <button class="btn-wishlist">+ Watchlist</button>
+          </div>
+        </div>
+        <div class="movie-info">
+          <div class="movie-info-title">The Brutalist</div>
+          <div class="movie-tags">
+            <span class="movie-tag">Drama</span>
+            <span class="movie-tag">History</span>
+          </div>
+          <div class="movie-duration">3h 35m &nbsp;·&nbsp; 2024</div>
+        </div>
+      </div>
+
+      <!-- 3. Conclave -->
+      <div class="movie-card fade-up" style="transition-delay:0.1s">
+        <div class="movie-poster">
+          <div class="poster-art" style="background:linear-gradient(155deg,#0a0505 0%,#1a0808 30%,#2d0808 55%,#0a0303 100%);">
+            <svg width="170" height="240" viewBox="0 0 170 240" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;opacity:0.35">
+              <circle cx="85" cy="90" r="50" fill="none" stroke="#8b1010" stroke-width="0.6"/>
+              <path d="M85 50 L85 130" stroke="#8b1010" stroke-width="0.8"/>
+              <path d="M85 50 L105 85 L65 85Z" fill="none" stroke="#8b1010" stroke-width="0.5"/>
+              <circle cx="85" cy="90" r="15" fill="#1a0505" opacity="0.7"/>
+              <path d="M40 130 Q85 100 130 130" fill="none" stroke="#8b1010" stroke-width="0.4" opacity="0.5"/>
+            </svg>
+          </div>
+          <div class="poster-bg"></div>
+          <span class="cert-badge cert-ua">U/A</span>
+          <span class="lang-badge">English</span>
+          <div class="poster-title-overlay">Conclave</div>
+          <div class="poster-hover">
+            <button class="btn-book-tile">Book Tickets</button>
+            <button class="btn-wishlist">+ Watchlist</button>
+          </div>
+        </div>
+        <div class="movie-info">
+          <div class="movie-info-title">Conclave</div>
+          <div class="movie-tags">
+            <span class="movie-tag">Thriller</span>
+            <span class="movie-tag">Drama</span>
+          </div>
+          <div class="movie-duration">2h &nbsp;·&nbsp; 2024</div>
+        </div>
+      </div>
+
+      <!-- 4. A Complete Unknown -->
+      <div class="movie-card fade-up" style="transition-delay:0.15s">
+        <div class="movie-poster">
+          <div class="poster-art" style="background:linear-gradient(165deg,#0d0a02 0%,#1f1505 30%,#2d2008 55%,#0d0a02 100%);">
+            <svg width="170" height="240" viewBox="0 0 170 240" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;opacity:0.38">
+              <path d="M20 200 Q50 80 85 120 Q120 160 150 40" fill="none" stroke="#c8a020" stroke-width="1.2"/>
+              <path d="M20 210 Q50 100 85 130 Q120 170 150 50" fill="none" stroke="#c8a020" stroke-width="0.4" opacity="0.5"/>
+              <circle cx="85" cy="120" r="30" fill="none" stroke="#c8a020" stroke-width="0.4" opacity="0.3"/>
+              <line x1="55" y1="140" x2="115" y2="100" stroke="#c8a020" stroke-width="0.5" opacity="0.3"/>
+            </svg>
+          </div>
+          <div class="poster-bg"></div>
+          <span class="cert-badge cert-ua">U/A</span>
+          <span class="lang-badge">English</span>
+          <div class="poster-title-overlay">A Complete Unknown</div>
+          <div class="poster-hover">
+            <button class="btn-book-tile">Book Tickets</button>
+            <button class="btn-wishlist">+ Watchlist</button>
+          </div>
+        </div>
+        <div class="movie-info">
+          <div class="movie-info-title">A Complete Unknown</div>
+          <div class="movie-tags">
+            <span class="movie-tag">Biography</span>
+            <span class="movie-tag">Music</span>
+          </div>
+          <div class="movie-duration">2h 21m &nbsp;·&nbsp; 2024</div>
+        </div>
+      </div>
+
+      <!-- 5. Anora -->
+      <div class="movie-card fade-up" style="transition-delay:0.2s">
+        <div class="movie-poster">
+          <div class="poster-art" style="background:linear-gradient(150deg,#0d0510 0%,#1a0825 35%,#2a1040 60%,#0a0515 100%);">
+            <svg width="170" height="240" viewBox="0 0 170 240" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;opacity:0.35">
+              <circle cx="85" cy="100" r="55" fill="none" stroke="#9b3fb5" stroke-width="0.6"/>
+              <circle cx="85" cy="100" r="35" fill="none" stroke="#9b3fb5" stroke-width="0.4" opacity="0.5"/>
+              <circle cx="85" cy="100" r="15" fill="#2a0840" opacity="0.5"/>
+              <path d="M40 155 Q85 120 130 155" fill="none" stroke="#9b3fb5" stroke-width="0.5" opacity="0.4"/>
+            </svg>
+          </div>
+          <div class="poster-bg"></div>
+          <span class="cert-badge cert-a">A</span>
+          <span class="lang-badge">English</span>
+          <div class="poster-title-overlay">Anora</div>
+          <div class="poster-hover">
+            <button class="btn-book-tile">Book Tickets</button>
+            <button class="btn-wishlist">+ Watchlist</button>
+          </div>
+        </div>
+        <div class="movie-info">
+          <div class="movie-info-title">Anora</div>
+          <div class="movie-tags">
+            <span class="movie-tag">Drama</span>
+            <span class="movie-tag">Romance</span>
+          </div>
+          <div class="movie-duration">2h 19m &nbsp;·&nbsp; 2024</div>
+        </div>
+      </div>
+
+      <!-- 6. The Substance -->
+      <div class="movie-card fade-up" style="transition-delay:0.25s">
+        <div class="movie-poster">
+          <div class="poster-art" style="background:linear-gradient(160deg,#010a02 0%,#02180a 30%,#041a08 55%,#010502 100%);">
+            <svg width="170" height="240" viewBox="0 0 170 240" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;opacity:0.4">
+              <circle cx="85" cy="95" r="45" fill="none" stroke="#00cc44" stroke-width="0.7"/>
+              <circle cx="85" cy="95" r="20" fill="#020a04" opacity="0.8"/>
+              <path d="M85 50 L85 95 M62 68 L85 95 M108 68 L85 95" stroke="#00cc44" stroke-width="0.5" opacity="0.4"/>
+              <path d="M40 150 Q85 130 130 150 Q85 180 40 150Z" fill="#00cc44" opacity="0.05"/>
+              <circle cx="85" cy="95" r="5" fill="#00cc44" opacity="0.4"/>
+            </svg>
+          </div>
+          <div class="poster-bg"></div>
+          <span class="cert-badge cert-a">A</span>
+          <span class="lang-badge">English</span>
+          <div class="poster-title-overlay">The Substance</div>
+          <div class="poster-hover">
+            <button class="btn-book-tile">Book Tickets</button>
+            <button class="btn-wishlist">+ Watchlist</button>
+          </div>
+        </div>
+        <div class="movie-info">
+          <div class="movie-info-title">The Substance</div>
+          <div class="movie-tags">
+            <span class="movie-tag">Horror</span>
+            <span class="movie-tag">Sci-Fi</span>
+          </div>
+          <div class="movie-duration">2h 21m &nbsp;·&nbsp; 2024</div>
+        </div>
+      </div>
+
+      <!-- 7. Nickel Boys -->
+      <div class="movie-card fade-up" style="transition-delay:0.3s">
+        <div class="movie-poster">
+          <div class="poster-art" style="background:linear-gradient(165deg,#080808 0%,#141008 30%,#1a1405 55%,#080808 100%);">
+            <svg width="170" height="240" viewBox="0 0 170 240" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;opacity:0.35">
+              <line x1="20" y1="120" x2="150" y2="120" stroke="#d4a020" stroke-width="0.5"/>
+              <line x1="85" y1="40" x2="85" y2="200" stroke="#d4a020" stroke-width="0.5" opacity="0.4"/>
+              <rect x="55" y="80" width="60" height="80" fill="none" stroke="#d4a020" stroke-width="0.5" opacity="0.3"/>
+              <circle cx="85" cy="120" r="25" fill="none" stroke="#d4a020" stroke-width="0.4" opacity="0.5"/>
+            </svg>
+          </div>
+          <div class="poster-bg"></div>
+          <span class="cert-badge cert-ua">U/A</span>
+          <span class="lang-badge">English</span>
+          <div class="poster-title-overlay">Nickel Boys</div>
+          <div class="poster-hover">
+            <button class="btn-book-tile">Book Tickets</button>
+            <button class="btn-wishlist">+ Watchlist</button>
+          </div>
+        </div>
+        <div class="movie-info">
+          <div class="movie-info-title">Nickel Boys</div>
+          <div class="movie-tags">
+            <span class="movie-tag">Drama</span>
+            <span class="movie-tag">Historical</span>
+          </div>
+          <div class="movie-duration">1h 54m &nbsp;·&nbsp; 2024</div>
+        </div>
+      </div>
+
+      <!-- 8. Queer -->
+      <div class="movie-card fade-up" style="transition-delay:0.35s">
+        <div class="movie-poster">
+          <div class="poster-art" style="background:linear-gradient(155deg,#030810 0%,#081525 35%,#0d2035 60%,#030810 100%);">
+            <svg width="170" height="240" viewBox="0 0 170 240" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;opacity:0.35">
+              <circle cx="85" cy="95" r="50" fill="none" stroke="#2980b9" stroke-width="0.6"/>
+              <circle cx="85" cy="95" r="25" fill="none" stroke="#2980b9" stroke-width="0.4" opacity="0.5"/>
+              <path d="M85 45 Q120 70 120 95 Q120 130 85 145 Q50 130 50 95 Q50 70 85 45Z" fill="none" stroke="#2980b9" stroke-width="0.3" opacity="0.3"/>
+              <circle cx="85" cy="95" r="8" fill="#0d2035" opacity="0.7"/>
+            </svg>
+          </div>
+          <div class="poster-bg"></div>
+          <span class="cert-badge cert-a">A</span>
+          <span class="lang-badge">English</span>
+          <div class="poster-title-overlay">Queer</div>
+          <div class="poster-hover">
+            <button class="btn-book-tile">Book Tickets</button>
+            <button class="btn-wishlist">+ Watchlist</button>
+          </div>
+        </div>
+        <div class="movie-info">
+          <div class="movie-info-title">Queer</div>
+          <div class="movie-tags">
+            <span class="movie-tag">Drama</span>
+            <span class="movie-tag">Romance</span>
+          </div>
+          <div class="movie-duration">2h 15m &nbsp;·&nbsp; 2024</div>
+        </div>
+      </div>
+
+      <!-- 9. Hard Truths -->
+      <div class="movie-card fade-up" style="transition-delay:0.4s">
+        <div class="movie-poster">
+          <div class="poster-art" style="background:linear-gradient(165deg,#080508 0%,#120a10 30%,#1a0f18 55%,#080508 100%);">
+            <svg width="170" height="240" viewBox="0 0 170 240" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;opacity:0.35">
+              <path d="M30 80 L140 80 L140 160 L30 160Z" fill="none" stroke="#cc4488" stroke-width="0.5"/>
+              <path d="M55 80 L55 160 M85 80 L85 160 M115 80 L115 160" stroke="#cc4488" stroke-width="0.3" opacity="0.4"/>
+              <circle cx="85" cy="120" r="20" fill="none" stroke="#cc4488" stroke-width="0.4" opacity="0.6"/>
+            </svg>
+          </div>
+          <div class="poster-bg"></div>
+          <span class="cert-badge cert-ua">U/A</span>
+          <span class="lang-badge">English</span>
+          <div class="poster-title-overlay">Hard Truths</div>
+          <div class="poster-hover">
+            <button class="btn-book-tile">Book Tickets</button>
+            <button class="btn-wishlist">+ Watchlist</button>
+          </div>
+        </div>
+        <div class="movie-info">
+          <div class="movie-info-title">Hard Truths</div>
+          <div class="movie-tags">
+            <span class="movie-tag">Drama</span>
+            <span class="movie-tag">Comedy</span>
+          </div>
+          <div class="movie-duration">1h 37m &nbsp;·&nbsp; 2024</div>
+        </div>
+      </div>
+
+      <!-- 10. September 5 -->
+      <div class="movie-card fade-up" style="transition-delay:0.45s">
+        <div class="movie-poster">
+          <div class="poster-art" style="background:linear-gradient(160deg,#080808 0%,#101010 35%,#181818 60%,#080808 100%);">
+            <svg width="170" height="240" viewBox="0 0 170 240" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;opacity:0.38">
+              <rect x="30" y="70" width="110" height="70" fill="none" stroke="#aaaaaa" stroke-width="0.6"/>
+              <line x1="85" y1="70" x2="85" y2="140" stroke="#aaaaaa" stroke-width="0.3" opacity="0.4"/>
+              <line x1="30" y1="105" x2="140" y2="105" stroke="#aaaaaa" stroke-width="0.3" opacity="0.4"/>
+              <circle cx="85" cy="105" r="12" fill="#181818" stroke="#aaaaaa" stroke-width="0.4"/>
+              <path d="M78 99 L92 105 L78 111Z" fill="#aaaaaa" opacity="0.6"/>
+            </svg>
+          </div>
+          <div class="poster-bg"></div>
+          <span class="cert-badge cert-ua">U/A</span>
+          <span class="lang-badge">English</span>
+          <div class="poster-title-overlay">September 5</div>
+          <div class="poster-hover">
+            <button class="btn-book-tile">Book Tickets</button>
+            <button class="btn-wishlist">+ Watchlist</button>
+          </div>
+        </div>
+        <div class="movie-info">
+          <div class="movie-info-title">September 5</div>
+          <div class="movie-tags">
+            <span class="movie-tag">Thriller</span>
+            <span class="movie-tag">History</span>
+          </div>
+          <div class="movie-duration">1h 34m &nbsp;·&nbsp; 2024</div>
+        </div>
+      </div>
+
+    </div><!-- /now-showing-scroll -->
+  </section>
 
   <!-- ═══════════════════════════════ MYSTERY ═══════════════════════════════ -->
   <!-- CD7: Unpredictability & Curiosity — the unknown is the product          -->
@@ -1276,6 +1796,15 @@
         btn.style.background = '';
       }, 3000);
     }
+
+    // ─── MOVIE SCROLL ARROWS ───
+    const movieScroll = document.getElementById('movieScroll');
+    document.getElementById('scrollPrev').addEventListener('click', () => {
+      movieScroll.scrollBy({ left: -380, behavior: 'smooth' });
+    });
+    document.getElementById('scrollNext').addEventListener('click', () => {
+      movieScroll.scrollBy({ left: 380, behavior: 'smooth' });
+    });
 
     // ─── MYSTERY SEATS LIVE ───
     let mysterySeats = 31;
